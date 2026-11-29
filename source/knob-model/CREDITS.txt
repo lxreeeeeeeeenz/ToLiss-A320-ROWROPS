@@ -1,0 +1,4 @@
+﻿ROW/ROP knob shape: "Airbus A320 Switching Knob - V2" by Mark Ayton [MANTOGA], from Printables.
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (see the PDF here).
+Changes: converted from STL, scaled mm to m, coloured, placed on the A320 main panel.
+If this mod is ever shared: keep this credit, no commercial use, same license for the knob.

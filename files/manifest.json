@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0-beta",
+  "files": [
+    {
+      "group": "core",
+      "path": "plugins\\AirbusFBW_A320_XP11\\win_x64\\AirbusFBW_A320_XP11.xpl",
+      "patch": "AirbusFBW_A320_XP11.xpl.rrp",
+      "original": "132C2C36231D38360A4E919294588671A791F0203BD54348DA59127C17C28A53",
+      "patched": "F73D53E6923223A51BF394A62BB1659F23237C7C428A5158DFC5ACAEFC1FADD1"
+    },
+    {
+      "group": "knob",
+      "path": "objects\\knobs.obj",
+      "patch": "knobs.obj.rrp",
+      "original": "A3E3F0942861FE137B99F0025858644FBC77B5B3DD5ACDC45B6CDCA6F5FD918E",
+      "patched": "8928B3FB3B33B74980FE21375165EC255B778E06830D4769B2CD156CCBE08796"
+    },
+    {
+      "group": "knob",
+      "path": "cockpit_INN.obj",
+      "patch": "cockpit_INN.obj.rrp",
+      "original": "FFF2BC5B6A7436E609C4C261B876A8AEACC96C914A33E0B1938DE96A3C8A1C77",
+      "patched": "2412FC13C027B5836AF62528F583180B0BEA497C68A5D1ADFF336972A8975D63"
+    },
+    {
+      "group": "knob",
+      "path": "objects\\panels_main.obj",
+      "patch": "panels_main.obj.rrp",
+      "original": "F2C8CFF61BE7131A836126CED745BCBDF7E6A5E279B906258D033D4E5AF76CBD",
+      "patched": "77D50476B8F26A1960106CDC527EC7ECBDC0E81CB56D8A35AB9D973C2AD77219"
+    },
+    {
+      "group": "knob",
+      "path": "objects\\lamps.obj",
+      "patch": "lamps.obj.rrp",
+      "original": "C26318279AE10152FC74762B6A0F7D6999A62C8D62FC6539AE4E9151EB8B49D2",
+      "patched": "55F57D6A81B2A64687E7B32AB9E8D39AF4865E21849C2A496B79572BB5A57BA0"
+    },
+    {
+      "group": "knob",
+      "path": "objects\\walls_top.obj",
+      "patch": "walls_top.obj.rrp",
+      "original": "CD87DDE8BB39FFDDD6E0347BEA05F6F9E9F37FBFAC3D85CAC2731914FD6B11C1",
+      "patched": "D90324AF28E5B0FF22C736CAD720C7778A273EC4885450ED4B3947A917C73708"
+    }
+  ]
+}

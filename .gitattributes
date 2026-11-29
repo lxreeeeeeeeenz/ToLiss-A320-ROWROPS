@@ -1,0 +1,5 @@
+# patch data must stay byte-exact
+*.rrp binary
+*.stl binary
+*.pdf binary
+*.bat text eol=crlf
