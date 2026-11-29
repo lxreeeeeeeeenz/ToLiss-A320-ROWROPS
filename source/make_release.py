@@ -13,8 +13,7 @@ out = sys.argv[1]
 os.makedirs(os.path.join(out, "files", "patches"), exist_ok=True)
 
 XPL = "plugins\\AirbusFBW_A320_XP11\\win_x64\\AirbusFBW_A320_XP11.xpl"
-entries = [("core", XPL, os.path.join(mod, "AirbusFBW_A320_XP11.xpl.original"),
-            os.path.join(mod, "AirbusFBW_A320_XP11.xpl.patched"))]
+entries = []   # the plugin is patched by files/xplpatch.ps1 (no stored patch)
 for name, rel in (("knobs.obj", "objects\\knobs.obj"), ("cockpit_INN.obj", "cockpit_INN.obj"),
                   ("panels_main.obj", "objects\\panels_main.obj"), ("lamps.obj", "objects\\lamps.obj"),
                   ("walls_top.obj", "objects\\walls_top.obj")):
@@ -73,5 +72,5 @@ for group, rel, orig, new in entries:
     removed = sum(n for _, n, _ in ops)
     print(f"{os.path.basename(rel):28s} ops={len(ops):5d} patch={len(blob):>9,d} B  "
           f"replaced={removed:>7,d} B of original={len(a):>11,d} B")
-json.dump({"version": "1.0.0-beta", "files": manifest},
+json.dump({"version": "1.0.1-beta", "files": [{"group": "core", "path": XPL}] + manifest},
           open(os.path.join(out, "files", "manifest.json"), "w"), indent=2)

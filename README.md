@@ -4,11 +4,11 @@
 
 <p align="center">
   <b>Runway Overrun Warning &amp; Protection for the ToLiss A320neo, operated the way real crews do.</b><br>
-  <sub>X-Plane 12 · ToLiss A320neo V1.2.1 · Windows</sub>
+  <sub>X-Plane 12 · ToLiss A320neo V1.2.1 or newer · Windows</sub>
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-latest%20release-f5a623?style=for-the-badge"></a>
+  <a href="../../releases"><img alt="Download" src="https://img.shields.io/badge/download-latest%20release-f5a623?style=for-the-badge"></a>
   <img alt="Status" src="https://img.shields.io/badge/status-beta-40c8ff?style=for-the-badge">
 </p>
 
@@ -48,9 +48,9 @@ The **ROW/ROP** knob is a real 3D cockpit part. It sits on the **First Officer's
 
 ## Installation
 
-> **Requires:** Windows · X-Plane 12 · **ToLiss A320neo V1.2.1**
+> **Requires:** Windows · X-Plane 12 · **ToLiss A320neo V1.2.1 or newer** (tested on V1.2.1)
 
-1. Download the zip from **[Releases](../../releases/latest)** and extract it.
+1. Download the zip from **[Releases](../../releases)** and extract it.
 2. Double-click **`INSTALL.bat`**.
 3. Start X-Plane. ROW/ROPS is already **on** (*ISCS → HAS ROW/ROPS = YES*).
 
@@ -70,7 +70,8 @@ Close X-Plane and run **`UNINSTALL.bat`**. **Keep the `ROWROPS_backup` folder**,
 
 No ToLiss files are included in this repository or in the release. The package contains only **small patches** (`files/patches/*.rrp`) that the installer applies to **your own copy** of the aircraft:
 
-- Each file is checked by **SHA-256** before and after patching. If your version doesn't match, nothing is touched.
+- The systems plugin is patched by locating the code it needs inside your copy, not by a fixed version number or file hash. That is why newer ToLiss versions can work too.
+- The cockpit object files are checked by **SHA-256** before and after patching. If yours are different, the knob is skipped and the system still works, defaulting to WET.
 - Originals are **backed up** before anything is changed.
 - The build scripts that generate the patches and the knob model are in `source/`.
 
@@ -94,9 +95,9 @@ No A320neo real, a proteção contra *overrun* faz parte do **briefing**. Você 
 - **WET / DRY** no ND, alertas ROW/ROP em texto e chamadas sonoras (confirmadas com o pacote *ToLiss Hijacking*; **não testado com o som original**)
 - **T.O SURV**, opção no ISCS, **TERR ON ND** reposicionado
 
-**Requisitos:** Windows, X-Plane 12, ToLiss A320neo V1.2.1
+**Requisitos:** Windows, X-Plane 12, ToLiss A320neo V1.2.1 ou mais novo (testado na V1.2.1)
 
-**Instalar:** baixe em [Releases](../../releases/latest), extraia e dê dois cliques em **`INSTALL.bat`**. O ROW/ROPS já vem **ligado**. Se o instalador avisar que não conseguiu, ligue em **ISCS → AIRCRAFT CONFIGURATION** e salve.
+**Instalar:** baixe em [Releases](../../releases), extraia e dê dois cliques em **`INSTALL.bat`**. O ROW/ROPS já vem **ligado**. Se o instalador avisar que não conseguiu, ligue em **ISCS → AIRCRAFT CONFIGURATION** e salve.
 
 **Desinstalar:** feche o X-Plane e rode **`UNINSTALL.bat`**. Mantenha a pasta `ROWROPS_backup`.
 

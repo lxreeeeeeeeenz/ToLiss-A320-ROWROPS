@@ -5,6 +5,7 @@ param(
     [switch]$Uninstall
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'xplpatch.ps1')
 
 $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'manifest.json') -Raw | ConvertFrom-Json
 $patchDir = Join-Path $PSScriptRoot 'patches'
@@ -148,20 +149,37 @@ try {
     $prf = Join-Path $Aircraft 'plugins\AirbusFBW_A320_XP11\A320.prf'
     $prfNote = Join-Path $backupDir 'iscs_previous.txt'
 
+    # The plugin is recognised by its code, not by a version number or file hash.
+    # The hashes of what was installed on THIS computer are recorded for uninstall.
+    $record = Join-Path $backupDir 'plugin_hashes.txt'
+    $recorded = @('', '')
+    if (Test-Path -LiteralPath $record) { $recorded = @(Get-Content -LiteralPath $record) }
+
     $items = foreach ($e in $manifest.files) {
         $live = Join-Path $Aircraft $e.path
         $hash = Get-Sha $live
         $state = 'other'
-        if ($hash -eq $e.original) { $state = 'original' } elseif ($hash -eq $e.patched) { $state = 'patched' }
-        [pscustomobject]@{ Entry = $e; Live = $live; State = $state; Backup = (Join-Path $backupDir $e.path) }
+        $expectOrig = $e.original
+        if ($e.group -eq 'core') {
+            $expectOrig = $recorded[0]
+            if ($recorded[0] -and $hash -eq $recorded[0]) { $state = 'original' }
+            elseif ($recorded[1] -and $hash -eq $recorded[1]) { $state = 'patched' }
+        } elseif ($hash -eq $e.original) { $state = 'original' } elseif ($hash -eq $e.patched) { $state = 'patched' }
+        [pscustomobject]@{ Entry = $e; Live = $live; State = $state; Original = $expectOrig; Backup = (Join-Path $backupDir $e.path) }
     }
 
     if ($Uninstall) {
+        $coreItem = @($items | Where-Object { $_.Entry.group -eq 'core' })[0]
+        if ($coreItem.State -eq 'other' -and -not (Test-Path -LiteralPath $record)) {
+            # nothing recorded: fine if the plugin simply is not patched
+            $probe = Invoke-RowRopsPatch ([System.IO.File]::ReadAllBytes($coreItem.Live))
+            if ($probe.State -eq 'patchable') { $coreItem.State = 'original' }
+        }
         $restored = 0
         $problems = 0
         foreach ($it in $items) {
             if ($it.State -eq 'original') { continue }
-            if ($it.State -eq 'patched' -and (Get-Sha $it.Backup) -eq $it.Entry.original) {
+            if ($it.State -eq 'patched' -and (Get-Sha $it.Backup) -eq $it.Original) {
                 Write-FileSafely $it.Live ([System.IO.File]::ReadAllBytes($it.Backup))
                 $restored++
             } elseif ($it.State -eq 'patched') {
@@ -189,27 +207,37 @@ try {
     $core = @($items | Where-Object { $_.Entry.group -eq 'core' })
     $knob = @($items | Where-Object { $_.Entry.group -eq 'knob' })
 
-    if ($core[0].State -eq 'other') {
-        Say 'Versao nao suportada. Precisa do ToLiss A320neo V1.2.1 (build 1659) original, Windows. Nada foi alterado.' `
-            'Unsupported version: needs an unmodified ToLiss A320neo V1.2.1 (build 1659) for Windows. Nothing changed.' 'Red'
-        Write-Host "SHA-256 encontrado / found: $(Get-Sha $core[0].Live)"
-        exit 1
-    }
     $knobOk = @($knob | Where-Object { $_.State -eq 'other' }).Count -eq 0
 
-    $todo = @($core | Where-Object { $_.State -eq 'original' })
-    if ($knobOk) { $todo += @($knob | Where-Object { $_.State -eq 'original' }) }
-
-    # Prepare and verify everything in memory before the first write.
-    $ready = @(foreach ($it in $todo) {
-        [pscustomobject]@{ Item = $it; Bytes = (New-PatchedBytes $it.Entry $it.Live) }
-    })
+    # Prepare everything in memory before the first write.
+    $ready = @()
+    $corePatch = $null
+    if ($core[0].State -ne 'patched') {
+        Say 'Analisando o plugin (alguns segundos)...' 'Analysing the plugin, a few seconds...'
+        $corePatch = Invoke-RowRopsPatch ([System.IO.File]::ReadAllBytes($core[0].Live))
+        if ($corePatch.State -eq 'unknown') {
+            Say 'Nao achei no plugin os trechos de codigo que o mod altera. Nada foi alterado. Mande um print desta tela.' `
+                'Could not find the code this mod changes in your plugin. Nothing changed. Please send a screenshot.' 'Red'
+            Write-Host "Detalhe / detail: $($corePatch.Reason)"
+            Write-Host "SHA-256: $(Get-Sha $core[0].Live)"
+            exit 1
+        }
+        if ($corePatch.State -eq 'patchable') {
+            $core[0].Original = Get-Sha $core[0].Live
+            $ready += [pscustomobject]@{ Item = $core[0]; Bytes = $corePatch.Bytes; Expected = (Get-BytesSha $corePatch.Bytes) }
+        }
+    }
+    if ($knobOk) {
+        foreach ($it in @($knob | Where-Object { $_.State -eq 'original' })) {
+            $ready += [pscustomobject]@{ Item = $it; Bytes = (New-PatchedBytes $it.Entry $it.Live); Expected = $it.Entry.patched }
+        }
+    }
 
     foreach ($r in $ready) {
         $b = $r.Item.Backup
         New-Item -ItemType Directory -Force -Path (Split-Path $b -Parent) | Out-Null
-        if ((Get-Sha $b) -ne $r.Item.Entry.original) { Copy-Item -LiteralPath $r.Item.Live -Destination $b -Force }
-        if ((Get-Sha $b) -ne $r.Item.Entry.original) { throw "Backup failed: $($r.Item.Entry.path)" }
+        if ((Get-Sha $b) -ne $r.Item.Original) { Copy-Item -LiteralPath $r.Item.Live -Destination $b -Force }
+        if ((Get-Sha $b) -ne $r.Item.Original) { throw "Backup failed: $($r.Item.Entry.path)" }
     }
 
     $written = @()
@@ -217,13 +245,15 @@ try {
         foreach ($r in $ready) {
             $written += $r.Item
             Write-FileSafely $r.Item.Live $r.Bytes
-            if ((Get-Sha $r.Item.Live) -ne $r.Item.Entry.patched) { throw "Write check failed: $($r.Item.Entry.path)" }
+            if ((Get-Sha $r.Item.Live) -ne $r.Expected) { throw "Write check failed: $($r.Item.Entry.path)" }
+            if ($r.Item.Entry.group -eq 'core') {
+                Set-Content -LiteralPath $record -Value @($r.Item.Original, $r.Expected) -Encoding ASCII
+            }
         }
     } catch {
         foreach ($w in $written) { Copy-Item -LiteralPath $w.Backup -Destination $w.Live -Force }
         throw
     }
-
     if ($ready.Count -eq 0) {
         Say 'O mod ja esta instalado.' 'The mod is already installed.' 'Green'
     } else {
