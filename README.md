@@ -7,6 +7,9 @@
   <sub>X-Plane 12 · ToLiss A320neo V1.2.1 or newer · Windows</sub>
 </p>
 
+<h1 align="center">⚠️ Does NOT work on ToLiss A320neo V1.3.2</h1>
+<h2 align="center">Only versions before V1.3.2. The V1.3.2 plugin is obfuscated.</h2>
+
 <p align="center">
   <a href="../../releases"><img alt="Download" src="https://img.shields.io/badge/download-latest%20release-f5a623?style=for-the-badge"></a>
   <img alt="Status" src="https://img.shields.io/badge/status-beta-40c8ff?style=for-the-badge">
