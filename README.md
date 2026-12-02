@@ -47,8 +47,6 @@ The **ROW/ROP** knob is a real 3D cockpit part. It sits on the **First Officer's
 | **Panel layout** | **TERR ON ND** moved down to make room for the selector |
 | **FlyWithLua (optional)** | On-screen indicator in `extras/FlyWithLua/` |
 
-<sub>¹ Aural callouts are confirmed with the <i>ToLiss Hijacking</i> sound package. They are <b>not yet tested with the stock ToLiss sounds</b>.</sub>
-
 ## Installation
 
 > **Requires:** Windows · X-Plane 12 · **ToLiss A320neo V1.2.1 or newer** (tested on V1.2.1)
